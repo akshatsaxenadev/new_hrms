@@ -25,6 +25,10 @@ import 'package:lms/features/leave/presentation/screens/leave_approve_screen.dar
 import 'package:lms/features/leave/presentation/screens/leave_balance_screen.dart';
 import 'package:lms/features/leave/presentation/screens/leave_status_screen.dart';
 
+// COMP-OFF
+import 'package:lms/features/comp_off/presentation/screens/my_comp_off_screen.dart';
+import 'package:lms/features/comp_off/presentation/screens/comp_off_approvals_screen.dart';
+
 // ATTENDANCE
 import 'package:lms/features/attendance/mark_attendance/presentation/screens/mark_attendance_screen.dart';
 import 'package:lms/features/attendance/view_attendance/presentation/screens/view_attendance_screen.dart';
@@ -87,6 +91,10 @@ class AppRoutes {
     '/leave-apply': (_) => const LeaveApplyScreen(),
     '/leave-status': (_) => const LeaveStatusScreen(),
     '/leave-approve': (_) => const LeaveApproveScreen(),
+
+    // ================= COMP-OFF =================
+    '/my-comp-off': (_) => const MyCompOffScreen(),
+    '/comp-off-approval': (_) => const CompOffApprovalsScreen(),
 
     // ================= ATTENDANCE =================
     '/mark-attendance': (_) => const MarkAttendanceScreen(),

@@ -313,6 +313,16 @@ class _AppRootState extends ConsumerState<AppRoot> {
         }
         break;
 
+      case OpenCompOff():
+        final permissions = ref.read(authProvider).permissions;
+        final canApprove = permissions.contains('leave.request.approve');
+        if (action.preferApprovals && canApprove) {
+          nav.pushNamed('/comp-off-approval');
+        } else {
+          nav.pushNamed('/my-comp-off');
+        }
+        break;
+
       case OpenNotifications():
         nav.pushNamed('/notifications');
         break;

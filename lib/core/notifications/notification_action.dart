@@ -63,6 +63,13 @@ class OpenMeeting extends NotificationAction {
   const OpenMeeting({this.meetingId});
 }
 
+/// Open Comp-Off screens
+class OpenCompOff extends NotificationAction {
+  final bool preferApprovals;
+
+  const OpenCompOff({this.preferApprovals = false});
+}
+
 /// Open notifications list (fallback)
 class OpenNotifications extends NotificationAction {
   const OpenNotifications();

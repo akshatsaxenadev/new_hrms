@@ -84,6 +84,14 @@ class NotificationRouter {
       case NotificationTypes.meetingUpdated:
         return OpenMeeting(meetingId: _meetingId(payload));
 
+      // ───────── COMP-OFF ─────────
+
+      case NotificationTypes.compOffClaim:
+        return const OpenCompOff(preferApprovals: true);
+
+      case NotificationTypes.compOffDecision:
+        return const OpenCompOff(preferApprovals: false);
+
       // ───────── DEFAULT ─────────
 
       default:
@@ -116,6 +124,11 @@ class NotificationRouter {
         }
         if (t.contains('meeting')) {
           return OpenMeeting(meetingId: _meetingId(payload));
+        }
+        if (t.contains('comp_off') || t.contains('compoff')) {
+          final preferApprovals =
+              t.contains('claim') && !t.contains('decision');
+          return OpenCompOff(preferApprovals: preferApprovals);
         }
         return const OpenNotifications();
     }

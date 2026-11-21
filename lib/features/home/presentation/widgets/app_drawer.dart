@@ -9,6 +9,7 @@ import 'package:lms/features/home/presentation/widgets/drawer_item_tile.dart';
 import 'package:lms/features/kra/presentation/kra_route_args.dart';
 import 'package:lms/features/onboarding/presentation/providers/onboarding_providers.dart';
 import 'package:lms/features/meetings/presentation/providers/meetings_providers.dart';
+import 'package:lms/features/comp_off/presentation/providers/my_comp_off_provider.dart';
 
 class AppDrawer extends ConsumerStatefulWidget {
   const AppDrawer({super.key});
@@ -39,6 +40,9 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
     final isResignationHod = permissions.contains('resignation.hod');
     final isResignationHr = permissions.contains('resignation.hr');
     final hasLeaveApprove = permissions.contains('leave.request.approve');
+    final showMyCompOff = ref.watch(myCompOffMenuVisibleProvider);
+    final showCompOffApprovals =
+        ref.watch(compOffApprovalsMenuVisibleProvider);
     final hasAnyKraPermission = permissions.any((p) => p.startsWith('kra.'));
     final canViewMyKra = permissions.contains('kra.myrating');
     final canViewTeamKra = permissions.contains('kra.teamrating');
@@ -177,7 +181,9 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                           isActive: route == '/leave-balance' ||
                               route == '/leave-apply' ||
                               route == '/leave-status' ||
-                              route == '/leave-approve',
+                              route == '/leave-approve' ||
+                              route == '/my-comp-off' ||
+                              route == '/comp-off-approval',
                           onTap: () => setState(
                             () => _isLeaveExpanded = !_isLeaveExpanded,
                           ),
@@ -197,11 +203,23 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                               '/leave-status',
                               Icons.pending_actions_rounded,
                             ),
+                            if (showMyCompOff)
+                              _subItem(
+                                'My Comp-Off',
+                                '/my-comp-off',
+                                Icons.beach_access_rounded,
+                              ),
                             if (hasLeaveApprove)
                               _subItem(
                                 'Leave Approve/Reject',
                                 '/leave-approve',
                                 Icons.fact_check_rounded,
+                              ),
+                            if (showCompOffApprovals)
+                              _subItem(
+                                'Comp-Off Approvals',
+                                '/comp-off-approval',
+                                Icons.event_repeat_rounded,
                               ),
                           ],
                         ),

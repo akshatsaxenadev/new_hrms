@@ -10,6 +10,8 @@ import '../../features/leave/presentation/providers/leave_apply_provider.dart';
 import '../../features/leave/presentation/providers/leave_approve_provider.dart';
 import '../../features/leave/presentation/providers/leave_balance_provider.dart';
 import '../../features/leave/presentation/providers/leave_details_provider.dart';
+import '../../features/comp_off/presentation/providers/comp_off_approvals_provider.dart';
+import '../../features/comp_off/presentation/providers/my_comp_off_provider.dart';
 import '../../features/notifications/presentation/providers/notifications_provider.dart';
 import '../../features/policy/presentation/providers/policy_provider.dart';
 import '../../features/resignation/presentation/providers/resignation_providers.dart';
@@ -34,6 +36,10 @@ void invalidateAllUserScopedData(WidgetRef ref) {
   ref.invalidate(leaveBalanceProvider);
   ref.invalidate(leaveApproveProvider);
   ref.invalidate(leaveDetailsProvider);
+  ref.invalidate(myCompOffProvider);
+  ref.invalidate(compOffApprovalsFilterProvider);
+  ref.invalidate(compOffApprovalsProvider);
+  ref.invalidate(compOffBusyIdProvider);
 
   ref.invalidate(myExpensesProvider);
   ref.invalidate(expenseDashboardStatusFilterProvider);

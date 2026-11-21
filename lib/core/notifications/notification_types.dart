@@ -49,4 +49,8 @@ abstract class NotificationTypes {
   static const meetingReminder = 'meeting_reminder';
   static const meetingCancelled = 'meeting_cancelled';
   static const meetingUpdated = 'meeting_updated';
+
+  // Comp-Off
+  static const compOffClaim = 'comp_off_claim';
+  static const compOffDecision = 'comp_off_decision';
 }
