@@ -12,6 +12,8 @@ import 'package:lms/shared/widgets/app_bar.dart';
 import 'package:lms/shared/widgets/app_form_widgets.dart';
 
 /// Counts for All / Pending / Approved / Rejected filter chips.
+/// Backend may return `credited` for approved claims — treat it as approved
+/// (same as [CompOffEntry.managerStatusLabel]).
 final _compOffApprovalsCountsProvider =
     FutureProvider.autoDispose<Map<String, int>>((ref) async {
   final entries = await ref.read(compOffApiProvider).getClaims(status: 'all');
@@ -22,9 +24,14 @@ final _compOffApprovalsCountsProvider =
     'rejected': 0,
   };
   for (final entry in entries) {
-    final key = entry.status.toLowerCase();
-    if (counts.containsKey(key)) {
-      counts[key] = (counts[key] ?? 0) + 1;
+    switch (entry.status.toLowerCase()) {
+      case 'pending':
+        counts['pending'] = (counts['pending'] ?? 0) + 1;
+      case 'rejected':
+        counts['rejected'] = (counts['rejected'] ?? 0) + 1;
+      case 'approved':
+      case 'credited':
+        counts['approved'] = (counts['approved'] ?? 0) + 1;
     }
   }
   return counts;

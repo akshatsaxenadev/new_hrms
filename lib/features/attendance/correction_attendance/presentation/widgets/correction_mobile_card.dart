@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:lms/core/theme/app_design.dart';
 import 'package:lms/features/attendance/correction_attendance/presentation/dialogs/review_request_dialog.dart';
 import 'package:lms/features/attendance/shared/utils/attendance_date_utils.dart';
@@ -13,6 +14,12 @@ class RequestCard extends StatelessWidget {
   const RequestCard({super.key, required this.item});
 
   String formatTime(String? iso) => formatIsoToLocalTime(iso);
+
+  String formatDate(String date) {
+    final dt = DateTime.tryParse(date);
+    if (dt == null) return date;
+    return DateFormat('EEE, d MMM yyyy').format(dt);
+  }
 
   Color _statusColor() {
     switch (item.status) {
@@ -84,6 +91,27 @@ class RequestCard extends StatelessWidget {
               ),
               child: Column(
                 children: [
+                  Row(
+                    children: [
+                      Text(
+                        "Date",
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 12,
+                          color: AppColors.title,
+                        ),
+                      ),
+                      const Spacer(),
+                      Text(
+                        formatDate(item.targetDate),
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.title,
+                        ),
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: 6),
                   Row(
                     children: [
                       Text(

@@ -2,16 +2,18 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:lms/core/network/api_constants.dart';
 import 'package:lms/core/storage/token_storage.dart';
 import 'package:lms/features/attendance/view_attendance/presentation/screens/selfie_preview_screen.dart';
+import 'package:lms/features/comp_off/presentation/providers/my_comp_off_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../features/attendance/view_attendance/utils/calendar_type_style.dart';
 import '../../features/dashboard/data/models/attendance_day_data.dart';
 
-class AttendanceDayDetailBottomSheet extends StatefulWidget {
+class AttendanceDayDetailBottomSheet extends ConsumerStatefulWidget {
   final DateTime date;
   final AttendanceDayData? data;
 
@@ -22,7 +24,7 @@ class AttendanceDayDetailBottomSheet extends StatefulWidget {
   });
 
   @override
-  State<AttendanceDayDetailBottomSheet> createState() =>
+  ConsumerState<AttendanceDayDetailBottomSheet> createState() =>
       _AttendanceDayDetailBottomSheetState();
 
   ////////////////////////////////////////////////////////////
@@ -47,7 +49,7 @@ class AttendanceDayDetailBottomSheet extends StatefulWidget {
 }
 
 class _AttendanceDayDetailBottomSheetState
-    extends State<AttendanceDayDetailBottomSheet> {
+    extends ConsumerState<AttendanceDayDetailBottomSheet> {
   int currentPage = 0;
   late PageController pageController;
 
@@ -96,6 +98,12 @@ class _AttendanceDayDetailBottomSheetState
       case "week off":
         return const Color(0xFF7C3AED);
 
+      case "comp-off":
+      case "comp off":
+      case "compoff":
+      case "compensatory off":
+        return CalendarTypeStyle.leaveColor('Comp-Off');
+
       case "on-leave":
       case "on leave":
       case "leave":
@@ -118,6 +126,26 @@ class _AttendanceDayDetailBottomSheetState
   String _hoursDisplay(String? status, double hours) {
     if (_isNonWorkingStatus(status) && hours <= 0) return '—';
     return '${hours.toStringAsFixed(1)} h';
+  }
+
+  /// Approved/credited → "Comp-Off Credited"; otherwise (eligible / pending) →
+  /// "Comp-Off Eligible".
+  String _compOffChipLabel() {
+    final dateKey = DateFormat('yyyy-MM-dd').format(widget.date);
+    final entries =
+        ref.watch(myCompOffProvider).asData?.value.entries ?? const [];
+    String? status;
+    for (final entry in entries) {
+      final workDate = entry.workDate.trim();
+      if (workDate == dateKey || workDate.startsWith(dateKey)) {
+        status = entry.status.toLowerCase();
+        break;
+      }
+    }
+    if (status == 'credited' || status == 'approved') {
+      return 'Comp-Off Credited';
+    }
+    return 'Comp-Off Eligible';
   }
 
   ////////////////////////////////////////////////////////////
@@ -207,6 +235,13 @@ class _AttendanceDayDetailBottomSheetState
                       runSpacing: 8,
                       children: [
                         _statusBadge(context, status),
+                        if (widget.data?.showCompOffLabel == true)
+                          _typeChip(
+                            context,
+                            code: 'CO',
+                            name: _compOffChipLabel(),
+                            color: CalendarTypeStyle.leaveColor('Comp-Off'),
+                          ),
                         if (holidayLabel != null)
                           _typeChip(
                             context,

@@ -246,6 +246,29 @@ class AttendanceDayData {
     return status;
   }
 
+  /// Week off / holiday (by aggregate status or holiday name).
+  bool get isOffDay {
+    final normalized = status.trim().toLowerCase();
+    if (normalized.contains('week') ||
+        normalized.contains('weekoff') ||
+        normalized.contains('holiday')) {
+      return true;
+    }
+    return holidayName?.trim().isNotEmpty == true;
+  }
+
+  /// Check-in or attendance correction recorded for this day.
+  bool get hasCheckInOrCorrection {
+    return sessions.any(
+      (s) =>
+          s.checkIn != null ||
+          s.source.trim().toLowerCase() == 'correction',
+    );
+  }
+
+  /// Work on week-off / holiday → Comp-Off (for day detail / badges).
+  bool get showCompOffLabel => isOffDay && hasCheckInOrCorrection;
+
   static String? _cleanLabel(dynamic value) {
     final text = _asString(value).trim();
     if (text.isEmpty || text.toLowerCase() == 'null') return null;
