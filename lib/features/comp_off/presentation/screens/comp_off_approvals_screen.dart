@@ -11,6 +11,25 @@ import 'package:lms/features/home/presentation/widgets/app_drawer.dart';
 import 'package:lms/shared/widgets/app_bar.dart';
 import 'package:lms/shared/widgets/app_form_widgets.dart';
 
+/// Counts for All / Pending / Approved / Rejected filter chips.
+final _compOffApprovalsCountsProvider =
+    FutureProvider.autoDispose<Map<String, int>>((ref) async {
+  final entries = await ref.read(compOffApiProvider).getClaims(status: 'all');
+  final counts = <String, int>{
+    'all': entries.length,
+    'pending': 0,
+    'approved': 0,
+    'rejected': 0,
+  };
+  for (final entry in entries) {
+    final key = entry.status.toLowerCase();
+    if (counts.containsKey(key)) {
+      counts[key] = (counts[key] ?? 0) + 1;
+    }
+  }
+  return counts;
+});
+
 class CompOffApprovalsScreen extends ConsumerWidget {
   const CompOffApprovalsScreen({super.key});
 
@@ -21,11 +40,17 @@ class CompOffApprovalsScreen extends ConsumerWidget {
     ('rejected', 'Rejected'),
   ];
 
+  Future<void> _refresh(WidgetRef ref) async {
+    ref.invalidate(_compOffApprovalsCountsProvider);
+    await ref.read(compOffApprovalsProvider.notifier).refresh();
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final canOpen = ref.watch(compOffApprovalsMenuVisibleProvider);
     final filter = ref.watch(compOffApprovalsFilterProvider);
     final async = ref.watch(compOffApprovalsProvider);
+    final counts = ref.watch(_compOffApprovalsCountsProvider).asData?.value;
     final scrollPhysics = defaultTargetPlatform == TargetPlatform.iOS
         ? const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics())
         : const AlwaysScrollableScrollPhysics();
@@ -39,8 +64,7 @@ class CompOffApprovalsScreen extends ConsumerWidget {
         actions: [
           IconButton(
             tooltip: 'Refresh',
-            onPressed: () =>
-                ref.read(compOffApprovalsProvider.notifier).refresh(),
+            onPressed: () => _refresh(ref),
             icon: const Icon(Icons.refresh_rounded),
           ),
         ],
@@ -79,7 +103,9 @@ class CompOffApprovalsScreen extends ConsumerWidget {
                           children: [
                             for (final f in _filters) ...[
                               AppFilterChip(
-                                label: f.$2,
+                                label: counts == null
+                                    ? f.$2
+                                    : '${f.$2} (${counts[f.$1] ?? 0})',
                                 selected: filter == f.$1,
                                 onSelected: (_) => ref
                                     .read(
@@ -100,8 +126,7 @@ class CompOffApprovalsScreen extends ConsumerWidget {
                     loading: () =>
                         const Center(child: CircularProgressIndicator()),
                     error: (e, _) => RefreshIndicator(
-                      onRefresh: () =>
-                          ref.read(compOffApprovalsProvider.notifier).refresh(),
+                      onRefresh: () => _refresh(ref),
                       child: ListView(
                         physics: scrollPhysics,
                         padding: appScreenPadding,
@@ -118,9 +143,7 @@ class CompOffApprovalsScreen extends ConsumerWidget {
                     data: (entries) {
                       if (entries.isEmpty) {
                         return RefreshIndicator(
-                          onRefresh: () => ref
-                              .read(compOffApprovalsProvider.notifier)
-                              .refresh(),
+                          onRefresh: () => _refresh(ref),
                           child: ListView(
                             physics: scrollPhysics,
                             padding: appScreenPadding,
@@ -141,9 +164,7 @@ class CompOffApprovalsScreen extends ConsumerWidget {
                       }
 
                       return RefreshIndicator(
-                        onRefresh: () => ref
-                            .read(compOffApprovalsProvider.notifier)
-                            .refresh(),
+                        onRefresh: () => _refresh(ref),
                         child: ListView.builder(
                           physics: scrollPhysics,
                           padding: appScreenPadding,
@@ -198,9 +219,12 @@ class CompOffApprovalsScreen extends ConsumerWidget {
                       ),
                     );
                     if (ok != true) return;
-                    await ref
+                    final done = await ref
                         .read(compOffApprovalsProvider.notifier)
                         .approve(entry.id);
+                    if (done) {
+                      ref.invalidate(_compOffApprovalsCountsProvider);
+                    }
                   },
             icon: const Icon(Icons.check_rounded, size: 18),
             label: const Text('Approve'),
@@ -220,9 +244,12 @@ class CompOffApprovalsScreen extends ConsumerWidget {
                       entry: entry,
                     );
                     if (reason == null || reason.trim().isEmpty) return;
-                    await ref
+                    final done = await ref
                         .read(compOffApprovalsProvider.notifier)
                         .reject(entry.id, reason);
+                    if (done) {
+                      ref.invalidate(_compOffApprovalsCountsProvider);
+                    }
                   },
             icon: const Icon(Icons.close_rounded, size: 18),
             label: const Text('Reject'),

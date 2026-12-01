@@ -63,34 +63,61 @@ class AttendanceOverviewCard extends StatelessWidget {
                   children: [
                     Expanded(
                       flex: 5,
-                      child: Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          _AttendancePieChart(
-                            distribution: dashboard.distribution,
-                          ),
-                          Column(
-                            mainAxisSize: MainAxisSize.min,
+                      child: Builder(
+                        builder: (context) {
+                          final hasData =
+                              _overviewTotal(dashboard.distribution) > 0;
+                          return Stack(
+                            alignment: Alignment.center,
                             children: [
-                              Text(
-                                _trackedDaysLabel(dashboard.distribution),
-                                style: TextStyle(
-                                  fontSize: 22,
-                                  fontWeight: FontWeight.w800,
-                                  color: HomeDashColors.title,
-                                ),
+                              _AttendancePieChart(
+                                distribution: dashboard.distribution,
                               ),
-                              Text(
-                                'of $daysInMonth days',
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  color: HomeDashColors.muted,
-                                  fontWeight: FontWeight.w500,
+                              Padding(
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 12),
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      _trackedDaysLabel(
+                                        dashboard.distribution,
+                                      ),
+                                      style: TextStyle(
+                                        fontSize: 22,
+                                        fontWeight: FontWeight.w800,
+                                        color: HomeDashColors.title,
+                                        height: 1.1,
+                                      ),
+                                    ),
+                                    if (!hasData) ...[
+                                      const SizedBox(height: 6),
+                                      Text(
+                                        'No attendance data',
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                          fontSize: 10,
+                                          fontWeight: FontWeight.w500,
+                                          color: HomeDashColors.muted,
+                                          height: 1.2,
+                                        ),
+                                      ),
+                                    ],
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      'of $daysInMonth days',
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        color: HomeDashColors.muted,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
                             ],
-                          ),
-                        ],
+                          );
+                        },
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -236,11 +263,21 @@ class _AttendancePieChart extends StatelessWidget {
         )
         .toList();
 
+    // Empty month: muted ring only — center copy lives in the parent Stack.
     if (sections.isEmpty) {
-      return const Center(
-        child: Text(
-          'No attendance data',
-          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
+      return PieChart(
+        PieChartData(
+          sectionsSpace: 0,
+          centerSpaceRadius: 48,
+          startDegreeOffset: -90,
+          sections: [
+            PieChartSectionData(
+              value: 1,
+              color: HomeDashColors.muted.withValues(alpha: 0.18),
+              radius: 28,
+              showTitle: false,
+            ),
+          ],
         ),
       );
     }

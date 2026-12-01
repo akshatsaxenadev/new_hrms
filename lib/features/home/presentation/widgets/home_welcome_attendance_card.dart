@@ -651,9 +651,10 @@ class _LivePunchTimelineState extends State<_LivePunchTimeline> {
               outTime != null ? _fmt(outTime) : '—',
               style: TextStyle(
                 fontSize: 11,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w800,
                 color: outTime != null
-                    ? HomeDashColors.accentRed
+                    // Brighter coral so punch-out stays readable on purple glass.
+                    ? const Color(0xFFFF8A80)
                     : soft,
               ),
             ),

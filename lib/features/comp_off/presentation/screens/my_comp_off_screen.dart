@@ -227,6 +227,10 @@ class _MyCompOffScreenState extends ConsumerState<MyCompOffScreen> {
     final eligibleCount =
         claimable.where((e) => e.status == 'eligible').length;
     final rejectedResubmit = claimable.length - eligibleCount;
+    final bankProgress = summary.bankProgress;
+    final towardNext = bankProgress.remainderMinutes;
+    final stillNeeded = (bankProgress.minutesPerDay - towardNext)
+        .clamp(0, bankProgress.minutesPerDay);
 
     return Column(
       children: [
@@ -255,10 +259,10 @@ class _MyCompOffScreenState extends ConsumerState<MyCompOffScreen> {
         if (summary.isHourly)
           _statCard(
             label: 'Hour bank',
-            value: formatCompOffMinutes(summary.bankProgress.bankedMinutes),
+            value: formatCompOffMinutes(bankProgress.bankedMinutes),
             hint:
-                'Need ${formatCompOffMinutes(summary.bankProgress.minutesPerDay)} for next day'
-                '${summary.bankProgress.remainderMinutes > 0 ? ' · ${formatCompOffMinutes(summary.bankProgress.remainderMinutes)} toward next' : ''}',
+                '${formatCompOffMinutes(towardNext)} accumulated · '
+                '${formatCompOffMinutes(stillNeeded)} more needed for the next Comp-Off day',
             fullWidth: true,
           )
         else
