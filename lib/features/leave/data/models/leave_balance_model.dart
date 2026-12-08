@@ -29,16 +29,22 @@ class LeaveBalance {
     Map<String, dynamic>? leaveType,
   ) {
     final leaveTypeBalance = json['leave_type'];
+    final leaveTypeId =
+        json['leave_type_id']?.toString() ??
+        leaveType?['id']?.toString() ??
+        leaveTypeBalance?['id']?.toString() ??
+        '';
 
     return LeaveBalance(
-      id: json['id'],
-      leaveTypeId: json['leave_type_id'],
-      available: (json['available'] as num).toDouble(),
-      carried: (json['carried'] as num).toDouble(),
-      pendingReserved: (json['pending_reserved'] as num).toDouble(),
+      // Backend may return null id when no leave_balances row exists yet.
+      id: json['id']?.toString() ?? leaveTypeId,
+      leaveTypeId: leaveTypeId,
+      available: (json['available'] as num?)?.toDouble() ?? 0,
+      carried: (json['carried'] as num?)?.toDouble() ?? 0,
+      pendingReserved: (json['pending_reserved'] as num?)?.toDouble() ?? 0,
 
       // Prefer leave type API values if available
-      name: leaveType?['name'] ?? leaveTypeBalance?['name'] ?? '',
+      name: (leaveType?['name'] ?? leaveTypeBalance?['name'] ?? '').toString(),
 
       allowHalfDay:
           leaveType?['allowHalfDay'] ??

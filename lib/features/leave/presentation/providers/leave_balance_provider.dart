@@ -48,11 +48,18 @@ class LeaveBalanceNotifier extends AsyncNotifier<List<LeaveBalance>> {
       return [];
     }
 
-    final Map<String, dynamic> typeMap = {for (var t in types) t['id']: t};
+    final Map<String, dynamic> typeMap = {
+      for (var t in types)
+        if (t is Map && t['id'] != null) t['id'].toString(): Map<String, dynamic>.from(t),
+    };
 
     return balances.map<LeaveBalance>((balance) {
-      final leaveType = typeMap[balance['leave_type_id']];
-      return LeaveBalance.fromJson(balance, leaveType);
+      final rawTypeId = balance is Map ? balance['leave_type_id'] : null;
+      final leaveType = rawTypeId == null ? null : typeMap[rawTypeId.toString()];
+      return LeaveBalance.fromJson(
+        Map<String, dynamic>.from(balance as Map),
+        leaveType,
+      );
     }).toList();
   }
 
